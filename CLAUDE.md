@@ -35,7 +35,7 @@ The renderer has separate paths, so check each one a change can reach:
 
 ## Decisões do projeto
 
-- Site pessoal "António Torres", publicado em GitHub Pages (antoniot0rres.github.io, org antoniot0rres). Um push para main publica logo: trabalhar sempre em branch e fazer merge por PR.
+- Site pessoal "António Torres", publicado em GitHub Pages (antoniot0rres.github.io, org antoniot0rres). Nunca trabalhar diretamente em main: fazer as alterações num branch, testar localmente (comando no fim desta secção), abrir um PR e só depois fazer merge. O merge (ou qualquer push para main) é que publica.
 - Efeito: parallax de profundidade estilo "drag" sobre uma foto. No desktop é controlado pelo rato; em telemóvel ao alto, por toque. Sem tracking por câmara. Forte mas não exagerado; a imagem tem o máximo destaque; tudo discreto e simples.
 - Rejeitado: reescrita com camadas planas rígidas (linhas partidas) e mapa de profundidade achatado. Os fios da planta pendurada movem-se com o plano da frente.
 - Menu: "About" é o único item de texto. Os links são logos pequenos e cinzentos, por esta ordem: LinkedIn (linkedin.com/in/antoniot0rres), Instagram (instagram.com/antoniot0rres), errocrasso.cc, allroutes.app.
