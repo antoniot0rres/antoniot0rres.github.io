@@ -23,7 +23,7 @@
     --gutter: clamp(16px, 3vw, 36px);
     color-scheme: dark;
   }
-  /* "hidden" must always win over component display rules (e.g. #about uses display: grid). */
+  /* "hidden" must always win over component display rules (e.g. #stage uses display: block). */
   [hidden] { display: none !important; }
   html, body { height: 100%; margin: 0; }
   body {
@@ -117,39 +117,13 @@
     letter-spacing: 0.22em;
     color: var(--ink);
   }
-  nav a:hover, nav button:hover, nav button[aria-expanded="true"] {
+  nav a:hover, nav button:hover {
     color: var(--ink); border-bottom-color: var(--line);
   }
   nav a:focus-visible, nav button:focus-visible, .close:focus-visible, #links a:focus-visible {
     outline: 1px solid var(--ink); outline-offset: 4px; border-radius: 1px;
   }
 
-  #about {
-    position: fixed;
-    left: var(--gutter);
-    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--gutter));
-    max-width: min(360px, calc(100% - 2 * var(--gutter)));
-    padding: 20px 22px 18px;
-    background: var(--panel);
-    -webkit-backdrop-filter: blur(14px) saturate(1.1);
-    backdrop-filter: blur(14px) saturate(1.1);
-    border: 1px solid var(--line);
-    border-radius: 2px;
-    display: grid; gap: 10px;
-  }
-  #about h2, #links h2 {
-    margin: 0;
-    font: 500 0.74rem/1 var(--f-name);
-    letter-spacing: 0.24em; text-transform: uppercase;
-    color: var(--ink);
-  }
-  #about p {
-    margin: 0;
-    font-family: var(--f-name);
-    font-style: italic; font-weight: 500;
-    font-size: 1.1rem; line-height: 1.45;
-    text-wrap: pretty;
-  }
   .close {
     position: absolute; top: 12px; right: 12px;
     width: 28px; height: 28px;
@@ -158,10 +132,10 @@
   }
   .close:hover { color: var(--ink); }
 
-  /* Links modal: same panel as About, centred. Only the list scrolls. */
-  #links {
+  /* Modals (About and Links): the same centred panel. Only the body scrolls. */
+  .modal {
     box-sizing: border-box;
-    width: min(800px, calc(100% - 2 * var(--gutter)));
+    width: min(var(--modal-width), calc(100% - 2 * var(--gutter)));
     max-height: calc(100% - 2 * var(--gutter));
     padding: 0;
     color: var(--ink);
@@ -172,10 +146,27 @@
     border-radius: 2px;
     overflow: hidden;
   }
-  #links[open] { display: flex; flex-direction: column; }
-  #links::backdrop { background: rgba(10, 11, 9, 0.35); }
-  #links h2 { padding: 20px 22px 14px; }
-  .links-body { overflow-y: auto; overscroll-behavior: contain; padding: 0 22px 14px; }
+  .modal[open] { display: flex; flex-direction: column; }
+  .modal::backdrop { background: rgba(10, 11, 9, 0.35); }
+  .modal h2 {
+    margin: 0;
+    padding: 20px 22px 14px;
+    font: 500 0.74rem/1 var(--f-name);
+    letter-spacing: 0.24em; text-transform: uppercase;
+    color: var(--ink);
+  }
+  .modal-body { overflow-y: auto; overscroll-behavior: contain; padding: 0 22px 14px; }
+
+  #about { --modal-width: 560px; }
+  #about p {
+    margin: 0 0 8px;
+    font-family: var(--f-name);
+    font-style: italic; font-weight: 500;
+    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.3rem); line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  #links { --modal-width: 800px; }
   #links ul { list-style: none; margin: 0; padding: 0; }
   #links a { color: var(--ink); text-decoration: none; }
   #links-list a {
@@ -238,22 +229,24 @@
   <h1 class="name" id="site-name">António Torres</h1>
   <nav aria-label="Main">
     <ul>
-      <li><button type="button" id="about-btn" aria-expanded="false" aria-controls="about">About</button></li>
+      <li><button type="button" id="about-btn" aria-haspopup="dialog">About</button></li>
       <li><button type="button" id="links-btn" class="icon-link" aria-haspopup="dialog"></button></li>
     </ul>
   </nav>
 </header>
 
-<section id="about" hidden aria-labelledby="about-title">
-  <button type="button" class="close" id="about-close" aria-label="Close">&times;</button>
+<dialog id="about" class="modal" aria-labelledby="about-title">
   <h2 id="about-title">About</h2>
-  <p id="about-text"></p>
-</section>
+  <button type="button" class="close" aria-label="Close">&times;</button>
+  <div class="modal-body">
+    <p id="about-text"></p>
+  </div>
+</dialog>
 
-<dialog id="links" aria-labelledby="links-title">
+<dialog id="links" class="modal" aria-labelledby="links-title">
   <h2 id="links-title">Links</h2>
-  <button type="button" class="close" id="links-close" aria-label="Close">&times;</button>
-  <div class="links-body">
+  <button type="button" class="close" aria-label="Close">&times;</button>
+  <div class="modal-body">
     <ul id="links-list"></ul>
     <ul id="links-social"></ul>
   </div>
@@ -301,11 +294,25 @@ const makeMark = (icon, size) => {
   return mark;
 };
 
-/* Links modal */
+/* Modals: each one opens from its menu button */
+for (const id of ["about", "links"]) {
+  const btn = document.getElementById(id + "-btn");
+  const dialog = document.getElementById(id);
+  btn.addEventListener("click", () => {
+    btn.focus();   // the dialog gives the focus back to this button when it closes
+    dialog.showModal();
+  });
+  dialog.querySelector(".close").addEventListener("click", () => dialog.close());
+  // A click on the dialog itself, not on its content, is a click on the backdrop.
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  // Touching the modal must not drag the panorama behind it.
+  dialog.addEventListener("pointerdown", (e) => e.stopPropagation());
+}
+
+/* Links: menu icon and list */
 (() => {
   const { linktree, social } = CONFIG;
   const btn = document.getElementById("links-btn");
-  const dialog = document.getElementById("links");
   btn.setAttribute("aria-label", linktree.label);
   btn.title = linktree.label;
   btn.appendChild(makeMark(linktree.icon, linktree.size));
@@ -342,35 +349,8 @@ const makeMark = (icon, size) => {
     console.error(err);
     addLink("links-list", linktree.url, linktree.url.replace("https://", ""));
   });
-
-  btn.addEventListener("click", () => {
-    const about = document.getElementById("about");
-    if (!about.hidden) document.getElementById("about-close").click();
-    btn.focus();   // the dialog gives the focus back to this button when it closes
-    dialog.showModal();
-  });
-  document.getElementById("links-close").addEventListener("click", () => dialog.close());
-  // A click on the dialog itself, not on its content, is a click on the backdrop.
-  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
-  // Touching the modal must not drag the panorama behind it.
-  dialog.addEventListener("pointerdown", (e) => e.stopPropagation());
 })();
 document.getElementById("stage").setAttribute("aria-label", CONFIG.imageAlt);
-
-/* About panel */
-(() => {
-  const btn = document.getElementById("about-btn");
-  const panel = document.getElementById("about");
-  const close = document.getElementById("about-close");
-  const set = (open) => {
-    panel.hidden = !open;
-    btn.setAttribute("aria-expanded", String(open));
-    if (open) close.focus();
-  };
-  btn.addEventListener("click", () => set(panel.hidden));
-  close.addEventListener("click", () => { set(false); btn.focus(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { set(false); btn.focus(); } });
-})();
 
 /* Window-parallax renderer */
 (() => {
