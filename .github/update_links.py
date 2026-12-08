@@ -22,14 +22,14 @@ def get(url):
 
 
 def thumbnail(item):
-    """Linktree's own 100px version, cropped as set there, as a data URI."""
+    """Linktree's own 400px version, cropped as set there, as a data URI."""
     url = item["thumbnail"]
     crop = ((item.get("modifiers") or {}).get("thumbnailAttributes") or {}).get("crop")
     crop = crop or {"x": 0, "y": 0, "width": 1, "height": 1}
     # Without a crop Linktree returns a square cut from the middle.
     area = "{width:.4f},{height:.4f},x{left:.2f}p,y{top:.2f}p,safe".format(
         left=crop["x"] * 100, top=crop["y"] * 100, **crop)
-    data, kind = get(f"{url}?io=true&size=thumbnail-stack_v1_0&crop={area}")
+    data, kind = get(f"{url}?io=true&size=avatar-v3_0&crop={area}")
     if not kind.startswith("image/") or len(data) > MAX_THUMB:
         print(f"no thumbnail ({kind}, {len(data)} bytes): {url}")
         return None
