@@ -83,6 +83,7 @@
   .icon-link {
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 28px; height: 28px;
+    box-sizing: content-box;
     border-bottom: 0 !important;
   }
   .mark {
@@ -119,7 +120,7 @@
   nav a:hover, nav button:hover, nav button[aria-expanded="true"] {
     color: var(--ink); border-bottom-color: var(--line);
   }
-  nav a:focus-visible, nav button:focus-visible, .close:focus-visible {
+  nav a:focus-visible, nav button:focus-visible, .close:focus-visible, #links a:focus-visible {
     outline: 1px solid var(--ink); outline-offset: 4px; border-radius: 1px;
   }
 
@@ -136,7 +137,7 @@
     border-radius: 2px;
     display: grid; gap: 10px;
   }
-  #about h2 {
+  #about h2, #links h2 {
     margin: 0;
     font: 500 0.74rem/1 var(--f-name);
     letter-spacing: 0.24em; text-transform: uppercase;
@@ -156,6 +157,44 @@
     color: var(--ink-dim); font: 400 1.1rem/1 var(--f-ui);
   }
   .close:hover { color: var(--ink); }
+
+  /* Links modal: same panel as About, centred. Only the list scrolls. */
+  #links {
+    box-sizing: border-box;
+    width: min(400px, calc(100% - 2 * var(--gutter)));
+    max-height: calc(100% - 2 * var(--gutter));
+    padding: 0;
+    color: var(--ink);
+    background: var(--panel);
+    -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    backdrop-filter: blur(14px) saturate(1.1);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  #links[open] { display: flex; flex-direction: column; }
+  #links::backdrop { background: rgba(10, 11, 9, 0.35); }
+  #links h2 { padding: 20px 22px 14px; }
+  .links-body { overflow-y: auto; overscroll-behavior: contain; padding: 0 22px 14px; }
+  #links ul { list-style: none; margin: 0; padding: 0; }
+  #links a { color: var(--ink); text-decoration: none; }
+  #links-list a {
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+    font-size: 0.95rem; line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  #links-list a:hover { text-decoration: underline; text-decoration-color: var(--ink-dim); text-underline-offset: 4px; }
+  .thumb { flex: none; width: 56px; max-height: 56px; object-fit: contain; border-radius: 2px; }
+  #links-social {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 22px;
+    border-top: 1px solid var(--line);
+    font-size: 0.85rem;
+  }
+  #links #links-social { padding-top: 10px; }
+  #links-social:empty { display: none; }
+  #links-social .icon-link { padding: 6px; }
 
   /* Panorama position (phones in portrait): a short track, the thumb is the visible part. */
   #scrub {
@@ -200,6 +239,7 @@
   <nav aria-label="Main">
     <ul>
       <li><button type="button" id="about-btn" aria-expanded="false" aria-controls="about">About</button></li>
+      <li><button type="button" id="links-btn" class="icon-link" aria-haspopup="dialog"></button></li>
     </ul>
   </nav>
 </header>
@@ -210,6 +250,15 @@
   <p id="about-text"></p>
 </section>
 
+<dialog id="links" aria-labelledby="links-title">
+  <h2 id="links-title">Links</h2>
+  <button type="button" class="close" id="links-close" aria-label="Close">&times;</button>
+  <div class="links-body">
+    <ul id="links-list"></ul>
+    <ul id="links-social"></ul>
+  </div>
+</dialog>
+
 <div id="loading">Loading</div>
 <div id="scrub" hidden aria-hidden="true"><span></span></div>
 
@@ -219,16 +268,16 @@ const CONFIG = {
   image: "image.jpg",        // the photograph
   depth: "depth.png",        // matching depth map: white = near, black = far
   imageAlt: "Photograph of a living room opening onto a balcony and green hillside",
-  about: "I test software for a living, mostly the kind that runs on your TV. Before that, I spent more than ten years making maps, and I still can’t resist a good one. The rest of the time, I’m probably riding my bike.",
-  // Menu links, shown after "About" in this order
+  about: "I automate things and build AI tools for a living, mostly to test the software that runs on your TV. Before that, I spent more than ten years making maps, and I still can’t resist a good one. The rest of the time, I’m probably riding my bike.",
   // icon: white-on-transparent PNG/SVG used as a mask, so the colour comes from the CSS
-  // size: icon height in px, tuned so the four marks look the same visual weight
-  links: [
-    { label: "LinkedIn",    url: "https://www.linkedin.com/in/antoniot0rres/", icon: "icon-linkedin.png",   size: 17 },
-    { label: "Instagram",   url: "https://www.instagram.com/antoniot0rres/",   icon: "icon-instagram.png",  size: 17 },
-    { label: "Erro Crasso", url: "https://errocrasso.cc/",                     icon: "icon-errocrasso.png", size: 12 },
-    { label: "allroutes",   url: "https://allroutes.app/",                     icon: "icon-allroutes.png",  size: 19 }
-  ],
+  // size: icon height in px, tuned so the marks look the same visual weight
+  // The links themselves come from Linktree through links.json (see README)
+  linktree: { label: "Links", url: "https://linktr.ee/antoniot0rres", icon: "icon-linktree.svg", size: 18 },
+  // Social links without an icon here are shown as text
+  social: {
+    INSTAGRAM: { label: "Instagram", icon: "icon-instagram.png", size: 17 },
+    LINKEDIN:  { label: "LinkedIn",  icon: "icon-linkedin.png",  size: 17 }
+  },
   strength: 0.034,           // effect intensity (0.02 subtle, 0.034 strong, 0.05 heavy)
   focus: 0.55,               // depth that stays still (the window frame plane)
   verticalRatio: 0.55,       // vertical movement relative to horizontal
@@ -237,29 +286,74 @@ const CONFIG = {
 /* ===================================================== */
 
 document.getElementById("about-text").textContent = CONFIG.about;
+
+const makeMark = (icon, size) => {
+  const mark = document.createElement("span");
+  mark.className = "mark";
+  mark.setAttribute("aria-hidden", "true");
+  mark.style.height = size + "px";
+  mark.style.width = size + "px";
+  mark.style.setProperty("--src", `url("${icon}")`);
+  // Width follows the icon's own proportions once its size is known.
+  const probe = new Image();
+  probe.onload = () => { mark.style.width = (size * probe.naturalWidth / probe.naturalHeight) + "px"; };
+  probe.src = icon;
+  return mark;
+};
+
+/* Links modal */
 (() => {
-  const ul = document.querySelector("nav ul");
-  for (const { label, url, icon, size } of CONFIG.links) {
-    const li = document.createElement("li");
+  const { linktree, social } = CONFIG;
+  const btn = document.getElementById("links-btn");
+  const dialog = document.getElementById("links");
+  btn.setAttribute("aria-label", linktree.label);
+  btn.title = linktree.label;
+  btn.appendChild(makeMark(linktree.icon, linktree.size));
+
+  const addLink = (listId, url, ...content) => {
     const a = document.createElement("a");
     a.href = url; a.target = "_blank"; a.rel = "noopener";
-    a.className = "icon-link";
-    a.setAttribute("aria-label", label);
-    a.title = label;
-    const mark = document.createElement("span");
-    mark.className = "mark";
-    mark.setAttribute("aria-hidden", "true");
-    mark.style.height = size + "px";
-    mark.style.setProperty("--src", `url("${icon}")`);
-    // Width follows the icon's own proportions once its size is known.
-    const probe = new Image();
-    probe.onload = () => { mark.style.width = (size * probe.naturalWidth / probe.naturalHeight) + "px"; };
-    probe.src = icon;
-    mark.style.width = size + "px";
-    a.appendChild(mark);
+    a.append(...content);
+    const li = document.createElement("li");
     li.appendChild(a);
-    ul.appendChild(li);
-  }
+    document.getElementById(listId).appendChild(li);
+    return a;
+  };
+
+  fetch("links.json").then((res) => {
+    if (!res.ok) throw new Error("links.json: " + res.status);
+    return res.json();
+  }).then((data) => {
+    for (const { title, url, thumb } of data.links) {
+      const img = document.createElement(thumb ? "img" : "span");
+      img.className = "thumb";
+      if (thumb) { img.src = thumb; img.alt = ""; }
+      addLink("links-list", url, img, title);
+    }
+    for (const { type, url } of data.social) {
+      const known = social[type];
+      if (!known) { addLink("links-social", url, type.replace(/_/g, " ").toLowerCase()); continue; }
+      const a = addLink("links-social", url, makeMark(known.icon, known.size));
+      a.className = "icon-link";
+      a.setAttribute("aria-label", known.label);
+      a.title = known.label;
+    }
+  }).catch((err) => {
+    console.error(err);
+    addLink("links-list", linktree.url, linktree.url.replace("https://", ""));
+  });
+
+  btn.addEventListener("click", () => {
+    const about = document.getElementById("about");
+    if (!about.hidden) document.getElementById("about-close").click();
+    btn.focus();   // the dialog gives the focus back to this button when it closes
+    dialog.showModal();
+  });
+  document.getElementById("links-close").addEventListener("click", () => dialog.close());
+  // A click on the dialog itself, not on its content, is a click on the backdrop.
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  // Touching the modal must not drag the panorama behind it.
+  dialog.addEventListener("pointerdown", (e) => e.stopPropagation());
 })();
 document.getElementById("stage").setAttribute("aria-label", CONFIG.imageAlt);
 

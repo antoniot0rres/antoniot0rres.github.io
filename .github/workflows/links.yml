@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Check the files and links in CONFIG
+      - name: Check the files in CONFIG and all links
         shell: bash
         run: |
           files=$(grep -oE '\b(image|depth|icon): *"[^"]+"' index.html | cut -d'"' -f2 || true)
@@ -21,6 +21,8 @@ jobs:
             echo "::error::Found no files or no links in index.html"
             exit 1
           fi
+          listed=$(jq -er '(.links + .social)[].url' links.json)
+          urls=$(printf '%s\n' "$urls" "$listed")
 
           failed=0
           while read -r file; do
