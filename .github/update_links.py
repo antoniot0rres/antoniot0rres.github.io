@@ -5,17 +5,20 @@ Run from the repository root. The Linktree address comes from CONFIG in index.ht
 import base64
 import json
 import re
+import subprocess
 import sys
-import urllib.request
 from pathlib import Path
 
 MAX_THUMB = 50_000
 
 
 def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=20) as res:
-        return res.read(), res.headers.get_content_type()
+    # Linktree answers 403 to Python on GitHub's servers, but accepts plain curl.
+    out = subprocess.run(
+        ["curl", "-gsSL", "--fail", "--max-time", "20", "-w", "\n%{content_type}", "--url", url],
+        stdout=subprocess.PIPE, check=True).stdout
+    body, kind = out.rsplit(b"\n", 1)
+    return body, kind.decode().split(";")[0]
 
 
 def thumbnail(item):
