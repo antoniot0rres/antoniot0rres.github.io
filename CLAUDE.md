@@ -37,6 +37,7 @@ The renderer has separate paths, so check each one a change can reach:
 ## Decisões do projeto
 
 - Site pessoal "António Torres", publicado em GitHub Pages (org antoniot0rres) no domínio https://antoniotorres.eu, definido no ficheiro `CNAME`; antoniot0rres.github.io redireciona para lá. O DNS está no INWX. Nunca trabalhar diretamente em main: fazer as alterações num branch, testar localmente (comando no fim desta secção), abrir um PR e só depois fazer merge. O merge (ou qualquer push para main) é que publica.
+- Exceção à SEC-03 e à COM-08: a minha ordem para abrir um PR neste repo inclui o merge. O Claude faz o merge (squash) só dos PRs que ele próprio abriu por ordem minha, depois de me dar a hipótese de testar (GIT-11), com a Action "Check links" a verde e sem conflitos. Depois confirma que o site publicado tem a alteração. Se algo falhar, ou se eu disser "sem merge", o PR fica aberto.
 - Efeito: parallax de profundidade estilo "drag" sobre uma foto. No desktop é controlado pelo rato; em telemóvel ao alto, por toque. Sem tracking por câmara. Forte mas não exagerado; a imagem tem o máximo destaque; tudo discreto e simples.
 - Rejeitado: reescrita com camadas planas rígidas (linhas partidas) e mapa de profundidade achatado. Os fios da planta pendurada movem-se com o plano da frente.
 - Menu: só "About" (texto) e um ícone pequeno e cinzento do Linktree, que abre os links num modal por cima do site, em mobile e desktop. Os links do modal abrem num separador novo.
