@@ -4,6 +4,7 @@ on: workflow_dispatch
 
 permissions:
   contents: write
+  pages: write
 
 jobs:
   update:
@@ -17,9 +18,11 @@ jobs:
       - name: Read Linktree
         run: python3 .github/update_links.py
 
-      - name: Push a branch if the links changed
-        env:
-          BRANCH: update-links-${{ github.run_id }}-${{ github.run_attempt }}
+      # A push made by a workflow does not start "Check links", so check before pushing.
+      - name: Check the files in CONFIG and all links
+        run: bash .github/check_links.sh
+
+      - name: Push to main if the links changed
         run: |
           if git diff --quiet -- links.json; then
             echo "The site already has the same links as Linktree." >> "$GITHUB_STEP_SUMMARY"
@@ -27,8 +30,14 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "$BRANCH"
           git add links.json
           git commit -m "Update links from Linktree"
-          git push origin "$BRANCH"
-          echo "[Open the pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1) and merge it to publish." >> "$GITHUB_STEP_SUMMARY"
+          git push origin main
+          echo "New links pushed. The site updates in a few minutes." >> "$GITHUB_STEP_SUMMARY"
+
+      # A push made by a workflow may not start a Pages build. Asking on every run
+      # also publishes links left behind by a run that failed here.
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

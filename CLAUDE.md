@@ -41,7 +41,7 @@ The renderer has separate paths, so check each one a change can reach:
 - Efeito: parallax de profundidade estilo "drag" sobre uma foto. No desktop é controlado pelo rato; em telemóvel ao alto, por toque. Sem tracking por câmara. Forte mas não exagerado; a imagem tem o máximo destaque; tudo discreto e simples.
 - Rejeitado: reescrita com camadas planas rígidas (linhas partidas) e mapa de profundidade achatado. Os fios da planta pendurada movem-se com o plano da frente.
 - Menu: só "About" (texto) e um ícone pequeno e cinzento do Linktree, que abre os links num modal por cima do site, em mobile e desktop. Os links do modal abrem num separador novo.
-- Os links são editados só no Linktree (linktr.ee/antoniot0rres). O Linktree não deixa ser embebido (`X-Frame-Options`), por isso o modal é nosso e lê `links.json`. A cópia é feita a pedido, pela Action "Update links from Linktree"; rejeitado: agendamento.
+- Os links são editados só no Linktree (linktr.ee/antoniot0rres). O Linktree não deixa ser embebido (`X-Frame-Options`), por isso o modal é nosso e lê `links.json`. A cópia é feita a pedido, pela Action "Update links from Linktree", que verifica os links, grava o `links.json` diretamente em `main` e publica, sem PR. É a única exceção à regra de nunca trabalhar diretamente em main, e só para esse ficheiro. Rejeitado: agendamento.
 - A foto tem de poder ser trocada facilmente.
 - O texto do About é escrito por mim: nunca o inventes.
 - O repo é público: nada de segredos, dados pessoais ou ficheiros que eu não queira publicar.
