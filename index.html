@@ -186,6 +186,7 @@
     font-style: italic; font-weight: 500;
     font-size: clamp(1.1rem, 1rem + 0.5vw, 1.3rem); line-height: 1.45;
     text-wrap: pretty;
+    white-space: pre-line;
   }
 
   #links { --modal-width: 800px; }
@@ -284,7 +285,8 @@ const CONFIG = {
   image: "image.jpg",        // the photograph
   depth: "depth.png",        // matching depth map: white = near, black = far
   imageAlt: "Photograph of a living room opening onto a balcony and green hillside",
-  about: "I automate things and build AI tools for a living, mostly to test the software that runs on your TV. Before that, I spent more than ten years making maps, and I still can’t resist a good one. The rest of the time, I’m probably riding my bike.",
+  // \n starts a new line
+  about: "I automate things and build AI tools for a living, mostly to test the software that runs on your TV.\nBefore that, I spent more than ten years making maps, and I still can’t resist a good one. The rest of the time, I’m probably riding my bike.",
   // shown in a small circle beside the About text: a square picture, 400px is plenty
   aboutPhoto: { src: "about.jpg", alt: "António Torres in sunglasses, smiling in the sun" },
   // icon: white-on-transparent PNG/SVG used as a mask, so the colour comes from the CSS
