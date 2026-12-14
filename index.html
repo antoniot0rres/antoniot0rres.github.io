@@ -171,6 +171,15 @@
   .modal-body { overflow-y: auto; overscroll-behavior: contain; padding: 0 22px 14px; }
 
   #about { --modal-width: 560px; }
+  #about .modal-body { display: flow-root; }
+  /* The text wraps around the photo, like a large initial */
+  #about-photo {
+    float: left;
+    width: 76px; height: 76px;
+    margin: 4px 16px 6px 0;
+    border-radius: 50%;
+    object-fit: cover;
+  }
   #about p {
     margin: 0 0 8px;
     font-family: var(--f-name);
@@ -252,6 +261,7 @@
   <h2 id="about-title">About</h2>
   <button type="button" class="close" aria-label="Close">&times;</button>
   <div class="modal-body">
+    <img id="about-photo" alt="" width="400" height="400" decoding="async">
     <p id="about-text"></p>
   </div>
 </dialog>
@@ -275,6 +285,8 @@ const CONFIG = {
   depth: "depth.png",        // matching depth map: white = near, black = far
   imageAlt: "Photograph of a living room opening onto a balcony and green hillside",
   about: "I automate things and build AI tools for a living, mostly to test the software that runs on your TV. Before that, I spent more than ten years making maps, and I still can’t resist a good one. The rest of the time, I’m probably riding my bike.",
+  // shown in a small circle beside the About text: a square picture, 400px is plenty
+  aboutPhoto: { src: "about.jpg", alt: "António Torres in sunglasses, smiling in the sun" },
   // icon: white-on-transparent PNG/SVG used as a mask, so the colour comes from the CSS
   // size: icon height in px, tuned so the marks look the same visual weight
   // The links themselves come from Linktree through links.json (see README)
@@ -292,6 +304,9 @@ const CONFIG = {
 /* ===================================================== */
 
 document.getElementById("about-text").textContent = CONFIG.about;
+const aboutPhoto = document.getElementById("about-photo");
+aboutPhoto.src = CONFIG.aboutPhoto.src;
+aboutPhoto.alt = CONFIG.aboutPhoto.alt;
 
 const makeMark = (icon, size) => {
   const mark = document.createElement("span");
