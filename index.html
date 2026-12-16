@@ -199,6 +199,7 @@
     overflow-wrap: anywhere;
   }
   #links-list a:hover { text-decoration: underline; text-decoration-color: var(--ink-dim); text-underline-offset: 4px; }
+  #links-list .sub { display: block; margin-top: 2px; font-size: 0.82rem; color: var(--ink-dim); }
   .thumb { flex: none; width: 112px; max-height: 112px; object-fit: contain; border-radius: 2px; }
   #links-social {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 22px;
@@ -363,7 +364,18 @@ for (const id of ["about", "links"]) {
       const img = document.createElement(thumb ? "img" : "span");
       img.className = "thumb";
       if (thumb) { img.src = thumb; img.alt = ""; }
-      addLink("links-list", url, img, title);
+      // "Name | tagline" in Linktree shows the tagline on a second, quieter line.
+      const text = document.createElement("span");
+      const cut = title.indexOf(" | ");
+      if (cut < 0) {
+        text.textContent = title;
+      } else {
+        const sub = document.createElement("span");
+        sub.className = "sub";
+        sub.textContent = title.slice(cut + 3);
+        text.append(title.slice(0, cut), sub);
+      }
+      addLink("links-list", url, img, text);
     }
     for (const { type, url } of data.social) {
       const known = social[type];
