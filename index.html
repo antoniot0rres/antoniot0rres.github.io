@@ -133,7 +133,7 @@
   nav a:hover, nav button:hover {
     color: var(--ink); border-bottom-color: var(--line);
   }
-  nav a:focus-visible, nav button:focus-visible, .close:focus-visible, #links a:focus-visible {
+  nav a:focus-visible, nav button:focus-visible, .close:focus-visible, #links a:focus-visible, #about-links:focus-visible {
     outline: 1px solid var(--ink); outline-offset: 4px; border-radius: 1px;
   }
 
@@ -186,6 +186,23 @@
     font-style: italic; font-weight: 500;
     font-size: clamp(1.1rem, 1rem + 0.5vw, 1.3rem); line-height: 1.45;
     text-wrap: pretty;
+  }
+  /* Leads from About to the Links modal: a full-width row, like the ones in the list */
+  #about-links {
+    clear: both;
+    display: flex; align-items: center; gap: 12px;
+    width: 100%;
+    margin-top: 16px; padding: 16px 0 8px;
+    background: none; border: 0; border-top: 1px solid var(--line);
+    color: var(--ink); font: 500 0.95rem/1.35 var(--f-ui); text-align: left;
+    cursor: pointer;
+  }
+  #about-links .mark { background-color: var(--ink); }
+  #about-links .arrow { margin-left: auto; transition: transform 200ms ease; }
+  #about-links:hover .label { text-decoration: underline; text-decoration-color: var(--ink-dim); text-underline-offset: 4px; }
+  #about-links:hover .arrow { transform: translateX(3px); }
+  @media (prefers-reduced-motion: reduce) {
+    #about-links:hover .arrow { transform: none; }
   }
 
   #links { --modal-width: 800px; }
@@ -264,6 +281,10 @@
   <div class="modal-body">
     <img id="about-photo" alt="" width="400" height="400" decoding="async">
     <p id="about-text"></p>
+    <button type="button" id="about-links" aria-haspopup="dialog">
+      <span class="label"></span>
+      <span class="arrow" aria-hidden="true">&rarr;</span>
+    </button>
   </div>
 </dialog>
 
@@ -291,7 +312,7 @@ const CONFIG = {
   // icon: white-on-transparent PNG/SVG used as a mask, so the colour comes from the CSS
   // size: icon height in px, tuned so the marks look the same visual weight
   // The links themselves come from Linktree through links.json
-  linktree: { label: "Links", url: "https://linktr.ee/antoniot0rres", icon: "icon-linktree.svg", size: 18 },
+  linktree: { label: "Links", aboutLabel: "See my sites and links", url: "https://linktr.ee/antoniot0rres", icon: "icon-linktree.svg", size: 18 },
   // Social links without an icon here are shown as text
   social: {
     INSTAGRAM: { label: "Instagram", icon: "icon-instagram.png", size: 17 },
@@ -345,6 +366,15 @@ for (const id of ["about", "links"]) {
   btn.setAttribute("aria-label", linktree.label);
   btn.title = linktree.label;
   btn.appendChild(makeMark(linktree.icon, linktree.size));
+
+  // The same icon at the end of About swaps that modal for this one.
+  const aboutLinks = document.getElementById("about-links");
+  aboutLinks.prepend(makeMark(linktree.icon, linktree.size));
+  aboutLinks.querySelector(".label").textContent = linktree.aboutLabel;
+  aboutLinks.addEventListener("click", () => {
+    document.getElementById("about").close();
+    document.getElementById("links").showModal();
+  });
 
   const addLink = (listId, url, ...content) => {
     const a = document.createElement("a");
