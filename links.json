@@ -44,6 +44,10 @@
     {
       "type": "LINKEDIN",
       "url": "https://www.linkedin.com/in/antoniot0rres/"
+    },
+    {
+      "type": "GITHUB",
+      "url": "https://github.com/atorresferreira"
     }
   ]
 }
